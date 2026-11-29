@@ -455,20 +455,23 @@ export const MockTestArena: React.FC<MockTestArenaProps> = ({ onBackHome }) => {
   const elapsedRemSeconds = timeElapsedSeconds % 60;
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-6 pb-10 sm:pb-14 select-none">
+    <div className="w-full max-w-5xl mx-auto px-3 sm:px-6 safe-top-header pb-10 sm:pb-14 select-none">
       {/* ============================================================================
           1. TOP COMMAND BAR: Back Navigation + Exam Format Status + Crystal Chronometer
          ============================================================================ */}
-      <header className="mb-3.5 sm:mb-5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
-        {/* Left: Back to Arena + Exam Mode Indicator */}
+      <header className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+        {/* Left: Ergonomic Back Button + Exam Mode Indicator */}
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onBackHome}
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl section-card-branding theme-text-primary font-rounded font-bold text-xs sm:text-sm hover:scale-103 active:scale-95 transition-transform cursor-pointer shrink-0"
+            aria-label="Go back"
+            className="inline-flex items-center gap-2 min-h-[44px] pl-2.5 pr-4 py-2 rounded-2xl bg-white/92 dark:bg-slate-900/90 border border-indigo-200/80 dark:border-white/15 shadow-[0_6px_18px_-6px_rgba(15,23,42,0.22)] theme-text-primary font-rounded font-bold text-sm hover:border-amber-400/70 active:scale-[0.97] transition-all cursor-pointer shrink-0"
           >
-            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-500" />
-            <span>Back to Arena</span>
+            <span className="w-7 h-7 rounded-xl bg-amber-500/15 dark:bg-amber-400/20 border border-amber-400/35 flex items-center justify-center shrink-0">
+              <ArrowLeft className="w-4 h-4 text-amber-600 dark:text-amber-300" />
+            </span>
+            <span>Back</span>
           </button>
 
           {/* Official 200-Mark BCS Prelim Format Pill (Visible on Tablet/Desktop) */}

@@ -187,12 +187,16 @@
   }
 
   html {
-    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
     color: var(--text-primary);
     background-color: var(--bg-base);
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
     scrollbar-gutter: stable;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
   body {
@@ -201,19 +205,24 @@
     min-height: 100dvh;
     color: var(--text-primary);
     overflow: visible;
+    overscroll-behavior-y: contain;
   }
 }
 
 .font-rounded {
-  font-family: 'Fredoka', 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+  font-family: 'Fredoka', 'Plus Jakarta Sans', 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
 }
 
 .font-royal {
-  font-family: 'Cinzel', 'Fredoka', 'Plus Jakarta Sans', serif;
+  font-family: 'Cinzel', 'Fredoka', 'Plus Jakarta Sans', 'Noto Sans Bengali', serif;
 }
 
 .font-bangla {
-  font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.68;
+  font-variant-numeric: normal;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Theme-Aware Text Utilities */
@@ -567,21 +576,61 @@ html[data-perf='lite'] .section-card-tm,
 html[data-perf='lite'] .section-card-sm,
 html[data-perf='lite'] .section-card-up,
 html[data-perf='lite'] .glass-portal-card,
-html[data-perf='lite'] .theme-subcard {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+html[data-perf='lite'] .theme-subcard,
+html[data-perf='lite'] .crystal-meta-panel,
+html[data-perf='lite'] .crystal-question-stage,
+html[data-perf='lite'] .crystal-opt-base {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  contain: layout style;
 }
 
-@media (max-width: 640px) {
+/* Eliminate fast-scroll pixelation & tile tearing on mobile/Android WebView:
+   stacking backdrop-filter: blur() over an animated wallpaper + SVG feTurbulence
+   forces Chromium's tile rasterizer to drop resolution during fling scrolls. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
   .section-card-countdown,
   .section-card-branding,
   .section-card-royal-hero,
   .section-card-mock,
   .section-card-qb,
+  .section-card-tm,
   .section-card-sm,
-  .section-card-up {
-    backdrop-filter: blur(12px) saturate(145%);
-    -webkit-backdrop-filter: blur(12px) saturate(145%);
+  .section-card-up,
+  .glass-portal-card,
+  .theme-subcard,
+  .crystal-timer-shell,
+  .crystal-meta-panel,
+  .crystal-question-stage,
+  .crystal-opt-base {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    contain: layout style;
+  }
+
+  .glass-bottom-dock {
+    backdrop-filter: blur(10px) saturate(135%);
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+  }
+
+  .backdrop-grain {
+    display: none !important;
+  }
+
+  .motion-wallpaper-drift {
+    animation: none !important;
+    will-change: auto !important;
+    transform: translateZ(0);
+  }
+}
+
+/* Safe-area top clearance utility for mobile / Android status bar */
+.safe-top-header {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 0.85rem);
+}
+@media (min-width: 640px) {
+  .safe-top-header {
+    padding-top: 1.75rem;
   }
 }
 

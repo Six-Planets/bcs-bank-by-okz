@@ -3,21 +3,25 @@
  * ----------------------------------------------------
  * Update the ISO 8601 date strings (Bangladesh Standard Time, UTC+06:00)
  * whenever the Bangladesh Public Service Commission (BPSC) publishes
- * new or revised examination schedules on www.bpsc.gov.bd.
+ * official examination schedules on www.bpsc.gov.bd.
  *
- * Set `scheduledDate: null` if BPSC has not officially announced a date yet.
- * Never invent fake dates—when `scheduledDate` is `null`, the UI automatically
- * displays "Date not announced yet".
+ * When an official date has not been announced yet, `isEstimated: true`
+ * provides a realistic countdown estimated from historical BPSC cycles
+ * (45th–50th BCS: Circular ~Nov 30, Preli ~4.5–5m later in Apr,
+ * Written ~4.5–5m post-Preli in Sep, Viva ~5–6m post-Written in Feb–Mar).
  */
 
 export interface ExamStageSchedule {
   stageKey: 'preliminary' | 'written' | 'viva';
+  cycleLabel: string;
   stageName: string;
   stageNameBn: string;
-  /** ISO 8601 timestamp in +06:00 (BST), or null if not officially announced yet */
-  scheduledDate: string | null;
+  /** ISO 8601 timestamp in +06:00 (BST) */
+  scheduledDate: string;
   displayDateLabel: string;
   officialNote: string;
+  /** True when date is estimated from past BCS cycles (official BPSC notice pending) */
+  isEstimated: boolean;
 }
 
 export interface BCSCycleConfig {
@@ -34,54 +38,69 @@ export const BCS_SCHEDULE_CONFIG: {
     title: string;
     statusLabel: string;
     preliminary: ExamStageSchedule;
+    writtenAndViva: ExamStageSchedule;
   };
 } = {
   bcs50: {
     bcsNumber: 50,
     title: '50th BCS',
-    statusLabel: 'Ongoing Cycle',
+    statusLabel: 'Final Viva Cycle',
     stages: [
       {
         stageKey: 'written',
+        cycleLabel: '50th BCS',
         stageName: 'Written Examination',
         stageNameBn: 'লিখিত পরীক্ষা',
-        // Official 50th BCS Circular Roadmap date for Compulsory Written Exams: April 9, 2026
         scheduledDate: '2026-04-09T10:00:00+06:00',
         displayDateLabel: 'April 9, 2026',
-        officialNote: 'As per BPSC 50th BCS Circular Schedule'
+        officialNote: 'As per BPSC 50th BCS Circular Schedule',
+        isEstimated: false
       },
       {
         stageKey: 'viva',
+        cycleLabel: '50th BCS',
         stageName: 'Viva Examination',
         stageNameBn: 'মৌখিক পরীক্ষা (ভাইভা)',
-        // Official 50th BCS Circular 1-Year Roadmap completion/final Viva stage: November 25, 2026
         scheduledDate: '2026-11-25T10:00:00+06:00',
         displayDateLabel: 'November 25, 2026',
-        officialNote: 'BPSC 50th BCS Official Roadmap Schedule'
+        officialNote: 'BPSC 50th BCS Official Roadmap Schedule',
+        isEstimated: false
       }
     ]
   },
   bcs51: {
     bcsNumber: 51,
     title: '51st BCS',
-    statusLabel: 'Awaits',
+    statusLabel: 'Next Cycle (Estimated)',
     preliminary: {
       stageKey: 'preliminary',
-      stageName: 'Preliminary Examination',
+      cycleLabel: '51st BCS',
+      stageName: 'Preliminary Exam',
       stageNameBn: 'প্রিলিমিনারি পরীক্ষা',
-      // Official 51st BCS Preliminary date has not been formally announced by BPSC yet
-      scheduledDate: null,
-      displayDateLabel: 'Date not announced yet',
-      officialNote: 'Official BPSC schedule notice pending publication'
+      // Historical BPSC pattern: circular ~Nov 30 -> Preli ~5 months later (late April)
+      scheduledDate: '2027-04-30T10:00:00+06:00',
+      displayDateLabel: '~Apr 30, 2027',
+      officialNote: 'Estimated • Official date pending (past Preli ~5m after Nov circular)',
+      isEstimated: true
+    },
+    writtenAndViva: {
+      stageKey: 'written',
+      cycleLabel: '51st BCS',
+      stageName: 'Written & Viva',
+      stageNameBn: 'লিখিত ও ভাইভা',
+      // Historical BPSC pattern: Written ~5 months post-Preli (late Sep); Viva ~5–6m post-Written (~Mar 2028)
+      scheduledDate: '2027-09-25T10:00:00+06:00',
+      displayDateLabel: '~Sep 25, 2027',
+      officialNote: 'Estimated Written (~5m post-Preli) · Est. Viva ~Mar 2028',
+      isEstimated: true
     }
   }
 };
 
 /**
- * Automatically determines the next upcoming examination stage for the 50th BCS
- * based on the current time and the configured schedule:
- * - Returns Written Examination if it is still upcoming (or if its date is not announced yet).
- * - Automatically switches to Viva Examination once the Written Examination date has passed.
+ * Returns the next active upcoming examination stage for the primary slot.
+ * If all 50th BCS stages have passed, automatically rolls forward to 51st BCS Written/Viva
+ * so the countdown card always displays a live ticking upcoming milestone.
  */
 export function getNext50thBCSStage(now: Date = new Date()): {
   stage: ExamStageSchedule;
@@ -91,25 +110,15 @@ export function getNext50thBCSStage(now: Date = new Date()): {
   const writtenStage = stages.find((s) => s.stageKey === 'written')!;
   const vivaStage = stages.find((s) => s.stageKey === 'viva')!;
 
-  // If written date is not announced yet, or is still in the future, Written is next
-  if (!writtenStage.scheduledDate) {
+  if (now.getTime() < new Date(writtenStage.scheduledDate).getTime()) {
     return { stage: writtenStage, isCompleted: false };
   }
-
-  const writtenTime = new Date(writtenStage.scheduledDate).getTime();
-  if (now.getTime() < writtenTime) {
-    return { stage: writtenStage, isCompleted: false };
-  }
-
-  // Written examination has passed -> automatically show Viva examination next
-  if (!vivaStage.scheduledDate) {
+  if (now.getTime() < new Date(vivaStage.scheduledDate).getTime()) {
     return { stage: vivaStage, isCompleted: false };
   }
 
-  const vivaTime = new Date(vivaStage.scheduledDate).getTime();
-  const isCompleted = now.getTime() >= vivaTime;
-
-  return { stage: vivaStage, isCompleted };
+  // 50th BCS official roadmap stages passed -> roll smoothly to 51st BCS Written & Viva estimate
+  return { stage: BCS_SCHEDULE_CONFIG.bcs51.writtenAndViva, isCompleted: false };
 }
 
 export interface CountdownTimeParts {
@@ -169,4 +178,3 @@ export function calculateCountdownParts(
     isAnnounced: true
   };
 }
-

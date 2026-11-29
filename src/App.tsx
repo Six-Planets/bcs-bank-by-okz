@@ -13,8 +13,17 @@ import {
 } from './auth';
 import { flushAttempts } from './lib/api';
 import { APP_VERSION_LABEL } from './lib/updater';
-import { getActiveView, navigate, useActiveView } from './router';
+import { getActiveView, goBack, navigate, useActiveView } from './router';
 import { prefetchBCSQuestionBank } from './data/questionBank';
+
+declare global {
+  interface Window {
+    __ozHandleHardwareBack?: () => void;
+    OZNative?: {
+      exitApp: () => void;
+    };
+  }
+}
 
 const HomeScreen = lazy(() =>
   import('./components/screens/HomeScreen').then((m) => ({ default: m.HomeScreen }))
@@ -29,10 +38,33 @@ const DestinationView = lazy(() =>
  */
 export function App() {
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => getStoredUser());
+  const [showQuitModal, setShowQuitModal] = useState(false);
   const view = useActiveView();
   const isHome = view === 'home';
   const homeScroll = useRef(0);
   const prevView = useRef<ActiveView>(view);
+  const quitModalOpenRef = useRef(false);
+  quitModalOpenRef.current = showQuitModal;
+
+  useEffect(() => {
+    window.__ozHandleHardwareBack = () => {
+      if (quitModalOpenRef.current) {
+        setShowQuitModal(false);
+        return;
+      }
+      if (!getStoredUser()) {
+        setShowQuitModal(true);
+        return;
+      }
+      const movedBack = goBack();
+      if (!movedBack) {
+        setShowQuitModal(true);
+      }
+    };
+    return () => {
+      delete window.__ozHandleHardwareBack;
+    };
+  }, []);
 
   useEffect(() => {
     const unsub = subscribeUser(setCurrentUser);
@@ -85,7 +117,17 @@ export function App() {
   }, [view]);
 
   const handleOpenDestination = useCallback((dest: ActiveView) => navigate(dest), []);
-  const handleBackHome = useCallback(() => navigate('home'), []);
+  const handleBackHome = useCallback(() => {
+    if (!goBack()) navigate('home');
+  }, []);
+  const handleConfirmQuit = useCallback(() => {
+    setShowQuitModal(false);
+    if (window.OZNative && typeof window.OZNative.exitApp === 'function') {
+      window.OZNative.exitApp();
+    } else {
+      window.close();
+    }
+  }, []);
   const handleLogout = useCallback(() => {
     logoutUser();
     setCurrentUser(null);
@@ -157,6 +199,49 @@ export function App() {
       )}
 
       <UpdateBanner />
+
+      {showQuitModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quit-dialog-title"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/65 px-5"
+          onClick={() => setShowQuitModal(false)}
+        >
+          <div
+            className="w-full max-w-xs rounded-3xl bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-white/15 shadow-2xl p-6 text-center space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-1.5">
+              <h2
+                id="quit-dialog-title"
+                className="font-rounded font-extrabold text-lg theme-text-primary"
+              >
+                Do you want to quit?
+              </h2>
+              <p className="font-bangla text-xs sm:text-sm theme-text-secondary">
+                আপনি কি OZ&apos;s BCS Bank অ্যাপ থেকে বের হতে চান?
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowQuitModal(false)}
+                className="min-h-[44px] px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300/70 dark:border-white/15 font-rounded font-bold text-sm theme-text-primary active:scale-95 transition-transform cursor-pointer"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmQuit}
+                className="min-h-[44px] px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-rounded font-bold text-sm shadow-md active:scale-95 transition-transform cursor-pointer"
+              >
+                Yes, Quit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -146,19 +146,20 @@ const CountdownBackContent: React.FC<CountdownBackContentProps> = React.memo(
     const nowMs = useSecondClock(isActive);
     const now = new Date(nowMs);
 
-    const bcs50Resolved = getNext50thBCSStage(now);
-    const bcs50Countdown = calculateCountdownParts(bcs50Resolved.stage.scheduledDate, now);
-    const bcs51Stage = BCS_SCHEDULE_CONFIG.bcs51.preliminary;
-    const bcs51Countdown = calculateCountdownParts(bcs51Stage.scheduledDate, now);
+    const primaryResolved = getNext50thBCSStage(now);
+    const primaryStage = primaryResolved.stage;
+    const primaryCountdown = calculateCountdownParts(primaryStage.scheduledDate, now);
+    const bcs51Preli = BCS_SCHEDULE_CONFIG.bcs51.preliminary;
+    const bcs51PreliCountdown = calculateCountdownParts(bcs51Preli.scheduledDate, now);
 
     return (
       <div className="relative rounded-[1.85rem] sm:rounded-[2.25rem] section-card-countdown px-4 py-3.5 sm:px-7 sm:py-4 overflow-hidden">
         {/* Top Bar on Back Face: Title + Flip Back Button */}
         <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-indigo-300/30 dark:border-white/15">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <Clock className="w-4 h-4 text-indigo-600 dark:text-indigo-300 shrink-0" />
-            <span className="font-rounded font-bold text-xs sm:text-sm theme-text-primary">
-              Official BPSC Examination Countdowns
+            <span className="font-rounded font-bold text-xs sm:text-sm theme-text-primary truncate">
+              BPSC Examination Countdowns
             </span>
           </div>
 
@@ -169,88 +170,95 @@ const CountdownBackContent: React.FC<CountdownBackContentProps> = React.memo(
               onFlipBack();
             }}
             aria-label="Flip back to overview"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full theme-subcard text-xs font-rounded font-bold text-indigo-700 dark:text-indigo-200 hover:scale-105 active:scale-95 transition-transform cursor-pointer shadow-sm shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full theme-subcard text-xs font-rounded font-bold text-indigo-700 dark:text-indigo-200 hover:scale-105 active:scale-95 transition-transform cursor-pointer shadow-sm shrink-0"
           >
             <RotateCw className="w-3.5 h-3.5 text-fuchsia-500" />
             <span>Flip Back</span>
           </button>
         </div>
 
-        {/* Two Countdowns Grid */}
+        {/* Two Countdowns Grid: Preli first, then Written & Viva */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-          {/* COUNTDOWN A: 50th BCS — Next Upcoming Examination Stage */}
-          <div className="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/15 border border-emerald-400/40 dark:border-emerald-400/35 flex flex-col justify-between gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <div>
-                <span className="text-[10px] font-rounded font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block">
-                  50th BCS • Next Upcoming Stage
-                </span>
-                <h3 className="text-xs sm:text-sm font-rounded font-bold theme-text-primary">
-                  {bcs50Resolved.stage.stageName}{' '}
-                  <span className="font-bangla text-xs font-semibold theme-text-secondary">
-                    ({bcs50Resolved.stage.stageNameBn})
-                  </span>
-                </h3>
-              </div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-[10px] sm:text-[11px] font-rounded font-bold">
-                <Calendar className="w-3 h-3" />
-                <span>{bcs50Resolved.stage.displayDateLabel}</span>
-              </span>
-            </div>
-
-            {bcs50Countdown.isAnnounced && !bcs50Countdown.isCompleted ? (
-              <DigitRow parts={bcs50Countdown} tileTheme={TILE_THEME_50} />
-            ) : bcs50Countdown.isCompleted ? (
-              <div className="py-2.5 px-4 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-emerald-300/50 flex items-center justify-center gap-2 text-emerald-700 dark:text-emerald-300 font-rounded font-bold text-xs sm:text-sm">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Examination Stage Completed</span>
-              </div>
-            ) : (
-              <div className="py-2.5 px-4 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-emerald-300/50 text-center">
-                <span className="font-rounded font-bold text-xs sm:text-sm text-emerald-800 dark:text-emerald-200 block">
-                  Date not announced yet
-                </span>
-                <span className="text-[10px] theme-text-muted">{bcs50Resolved.stage.officialNote}</span>
-              </div>
-            )}
-          </div>
-
-          {/* COUNTDOWN B: 51st BCS — Preliminary Examination */}
+          {/* COUNTDOWN A: 51st BCS — Preliminary Examination (Estimated) */}
           <div className="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-br from-violet-500/15 via-fuchsia-500/10 to-amber-500/15 border border-violet-400/40 dark:border-violet-400/35 flex flex-col justify-between gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <div>
-                <span className="text-[10px] font-rounded font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300 block">
-                  51st BCS • Preliminary Stage
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-rounded font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+                    {bcs51Preli.cycleLabel} • Preliminary
+                  </span>
+                  {bcs51Preli.isEstimated && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-[9px] font-rounded font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-200">
+                      Estimated
+                    </span>
+                  )}
+                </div>
                 <h3 className="text-xs sm:text-sm font-rounded font-bold theme-text-primary">
-                  {bcs51Stage.stageName}{' '}
+                  {bcs51Preli.stageName}{' '}
                   <span className="font-bangla text-xs font-semibold theme-text-secondary">
-                    ({bcs51Stage.stageNameBn})
+                    ({bcs51Preli.stageNameBn})
                   </span>
                 </h3>
               </div>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 text-[10px] sm:text-[11px] font-rounded font-bold">
                 <Calendar className="w-3 h-3" />
-                <span>{bcs51Stage.displayDateLabel}</span>
+                <span>{bcs51Preli.displayDateLabel}</span>
               </span>
             </div>
 
-            {bcs51Countdown.isAnnounced && !bcs51Countdown.isCompleted ? (
-              <DigitRow parts={bcs51Countdown} tileTheme={TILE_THEME_51} />
+            {bcs51PreliCountdown.isAnnounced && !bcs51PreliCountdown.isCompleted ? (
+              <>
+                <DigitRow parts={bcs51PreliCountdown} tileTheme={TILE_THEME_51} />
+                <span className="text-[10px] sm:text-[11px] theme-text-muted leading-snug">
+                  {bcs51Preli.officialNote}
+                </span>
+              </>
             ) : (
-              <div className="py-2 px-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/75 border border-violet-300/60 dark:border-violet-500/30 flex items-center justify-between gap-2 shadow-sm h-full">
-                <div>
-                  <span className="font-rounded font-bold text-xs sm:text-sm text-violet-800 dark:text-violet-200 block">
-                    Date not announced yet
+              <div className="py-2.5 px-4 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-violet-300/50 flex items-center justify-center gap-2 text-violet-700 dark:text-violet-300 font-rounded font-bold text-xs sm:text-sm">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Examination Stage Completed</span>
+              </div>
+            )}
+          </div>
+
+          {/* COUNTDOWN B: Written & Viva Upcoming Stage (Estimated when official date pending) */}
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/15 border border-emerald-400/40 dark:border-emerald-400/35 flex flex-col justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-rounded font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                    {primaryStage.cycleLabel} • Written / Viva
                   </span>
-                  <span className="text-[10px] sm:text-[11px] theme-text-muted block">
-                    {bcs51Stage.officialNote}
+                  {primaryStage.isEstimated && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-[9px] font-rounded font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-200">
+                      Estimated
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-xs sm:text-sm font-rounded font-bold theme-text-primary">
+                  {primaryStage.stageName}{' '}
+                  <span className="font-bangla text-xs font-semibold theme-text-secondary">
+                    ({primaryStage.stageNameBn})
                   </span>
-                </div>
-                <div className="flex items-center gap-1 text-[10px] sm:text-xs font-rounded font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-xl border border-amber-400/30 shrink-0">
-                  <Clock className="w-3 h-3" />
-                  <span>Pending BPSC</span>
-                </div>
+                </h3>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-[10px] sm:text-[11px] font-rounded font-bold">
+                <Calendar className="w-3 h-3" />
+                <span>{primaryStage.displayDateLabel}</span>
+              </span>
+            </div>
+
+            {primaryCountdown.isAnnounced && !primaryCountdown.isCompleted ? (
+              <>
+                <DigitRow parts={primaryCountdown} tileTheme={TILE_THEME_50} />
+                <span className="text-[10px] sm:text-[11px] theme-text-muted leading-snug">
+                  {primaryStage.officialNote}
+                </span>
+              </>
+            ) : (
+              <div className="py-2.5 px-4 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-emerald-300/50 flex items-center justify-center gap-2 text-emerald-700 dark:text-emerald-300 font-rounded font-bold text-xs sm:text-sm">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Examination Stage Completed</span>
               </div>
             )}
           </div>
@@ -265,7 +273,7 @@ CountdownBackContent.displayName = 'CountdownBackContent';
 /*  Front face — Static, displays headline and 3D illustration                 */
 /* -------------------------------------------------------------------------- */
 const CountdownFrontContent: React.FC = React.memo(() => {
-  const stageName = useMemo(() => getNext50thBCSStage(new Date()).stage.stageName, []);
+  const stage = useMemo(() => getNext50thBCSStage(new Date()).stage, []);
 
   return (
     <div className="relative rounded-[1.85rem] sm:rounded-[2.25rem] section-card-countdown px-5 py-4 sm:px-8 sm:py-5 overflow-hidden transition-transform duration-300 group-hover:-translate-y-0.5">
@@ -276,13 +284,13 @@ const CountdownFrontContent: React.FC = React.memo(() => {
       <div className="relative z-10 flex flex-row items-center justify-between gap-3 sm:gap-6">
         <div className="space-y-1.5 sm:space-y-2.5 text-left flex-1">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-[10px] sm:text-xs font-rounded font-bold">
-              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-ping" />
-              <span>50th BCS • {stageName}</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-violet-500/15 border border-violet-400/40 text-violet-700 dark:text-violet-300 text-[10px] sm:text-xs font-rounded font-bold">
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-violet-500 animate-ping" />
+              <span>51st BCS • Preli (Est.)</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-violet-500/15 border border-violet-400/40 text-violet-700 dark:text-violet-300 text-[10px] sm:text-xs font-rounded font-bold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-[10px] sm:text-xs font-rounded font-bold">
               <Sparkles className="w-3 h-3 text-amber-500" />
-              <span>51st BCS • Preliminary</span>
+              <span>{stage.cycleLabel} • {stage.stageName}</span>
             </span>
           </div>
 

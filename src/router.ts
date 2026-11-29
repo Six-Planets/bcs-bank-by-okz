@@ -15,12 +15,8 @@ const HASH_BY_VIEW: Record<ActiveView, string> = {
 };
 
 const VIEW_BY_HASH = new Map<string, ActiveView>(
-  (Object.keys(HASH_BY_VIEW) as ActiveView[]).map((v) => [HASH_BY_HASH_KEY(v), v])
+  (Object.keys(HASH_BY_VIEW) as ActiveView[]).map((v) => [HASH_BY_VIEW[v], v])
 );
-
-function HASH_BY_HASH_KEY(v: ActiveView): string {
-  return HASH_BY_VIEW[v];
-}
 
 function viewFromLocation(): ActiveView {
   if (typeof window === 'undefined') return 'home';
@@ -31,9 +27,21 @@ function viewFromLocation(): ActiveView {
 
 const listeners = new Set<() => void>();
 let currentView: ActiveView = viewFromLocation();
+let viewStack: ActiveView[] = currentView === 'home' ? ['home'] : ['home', currentView];
+let isInternalHashChange = false;
 
 function emit() {
-  currentView = viewFromLocation();
+  const next = viewFromLocation();
+  if (!isInternalHashChange && next !== currentView) {
+    if (next === 'home') {
+      viewStack = ['home'];
+    } else if (viewStack.length >= 2 && viewStack[viewStack.length - 2] === next) {
+      viewStack = viewStack.slice(0, -1);
+    } else {
+      viewStack = [...viewStack.slice(-24), next];
+    }
+  }
+  currentView = next;
   listeners.forEach((l) => l());
 }
 
@@ -51,8 +59,36 @@ function subscribe(listener: () => void) {
 
 export function navigate(view: ActiveView) {
   if (view === currentView) return;
+  if (view === 'home') {
+    viewStack = ['home'];
+  } else {
+    viewStack = [...viewStack.slice(-24), view];
+  }
+  isInternalHashChange = true;
   window.location.hash = HASH_BY_VIEW[view];
   emit();
+  isInternalHashChange = false;
+}
+
+/**
+ * Navigates to the previous view in the in-app stack.
+ * Returns true if navigation happened, or false if already at Home (triggering quit confirmation).
+ */
+export function goBack(): boolean {
+  if (viewStack.length > 1) {
+    viewStack = viewStack.slice(0, -1);
+    const prev = viewStack[viewStack.length - 1] ?? 'home';
+    isInternalHashChange = true;
+    window.location.hash = HASH_BY_VIEW[prev];
+    emit();
+    isInternalHashChange = false;
+    return true;
+  }
+  if (currentView !== 'home') {
+    navigate('home');
+    return true;
+  }
+  return false;
 }
 
 export function useActiveView(): ActiveView {

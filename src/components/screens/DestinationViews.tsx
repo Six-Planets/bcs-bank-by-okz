@@ -51,27 +51,31 @@ export const DestinationView: React.FC<DestinationViewProps> = ({
     <div
       className={`w-full ${
         view === 'question-bank' || view === 'topic-master' ? 'max-w-6xl' : 'max-w-4xl'
-      } mx-auto px-3.5 sm:px-6 pt-5 sm:pt-7 pb-10 sm:pb-14`}
+      } mx-auto px-3.5 sm:px-6 safe-top-header pb-10 sm:pb-14`}
     >
-      {/* Top Floating Navigation Bar */}
-      <div className="mb-5 flex items-center justify-between gap-3">
+      {/* Ergonomic Top Navigation Bar (safe-area cleared, 44px+ touch targets) */}
+      <div className="mb-5 flex items-center justify-between gap-2.5">
         <button
+          type="button"
           onClick={onBackHome}
-          className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full section-card-branding theme-text-primary font-rounded font-bold text-sm hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+          aria-label="Go back"
+          className="inline-flex items-center gap-2.5 min-h-[44px] pl-2.5 pr-4 py-2 rounded-2xl bg-white/92 dark:bg-slate-900/90 border border-indigo-200/80 dark:border-white/15 shadow-[0_6px_18px_-6px_rgba(15,23,42,0.22)] theme-text-primary font-rounded font-bold text-sm hover:border-amber-400/70 active:scale-[0.97] transition-all cursor-pointer shrink-0"
         >
-          <ArrowLeft className="w-4 h-4 text-amber-500" />
-          <span>Back to Arena</span>
+          <span className="w-7 h-7 rounded-xl bg-amber-500/15 dark:bg-amber-400/20 border border-amber-400/35 flex items-center justify-center shrink-0">
+            <ArrowLeft className="w-4 h-4 text-amber-600 dark:text-amber-300" />
+          </span>
+          <span>Back</span>
         </button>
 
         {view === 'question-bank' && (
           <button
             type="button"
             onClick={() => handleJumpToTopicMaster({ tab: 'priority' })}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full section-card-royal-hero theme-text-primary font-rounded font-bold text-xs sm:text-sm hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500/15 via-violet-500/15 to-indigo-500/15 dark:from-amber-500/20 dark:via-violet-600/25 dark:to-indigo-600/25 border border-amber-400/50 dark:border-amber-300/40 shadow-[0_6px_18px_-6px_rgba(124,58,237,0.28)] theme-text-primary font-rounded font-bold text-xs sm:text-sm active:scale-[0.97] transition-all cursor-pointer shrink-0"
           >
-            <Crown className="w-3.5 h-3.5 text-amber-500" />
-            <span>Royal Topic Master</span>
-            <span aria-hidden="true">→</span>
+            <Crown className="w-4 h-4 text-amber-500 shrink-0" />
+            <span>Topic Master</span>
+            <ArrowRight className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300 shrink-0" />
           </button>
         )}
 
@@ -79,10 +83,10 @@ export const DestinationView: React.FC<DestinationViewProps> = ({
           <button
             type="button"
             onClick={() => navigate('question-bank')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full section-card-qb theme-text-primary font-rounded font-bold text-xs sm:text-sm hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-2xl bg-gradient-to-r from-sky-500/15 to-indigo-500/15 dark:from-sky-500/20 dark:to-indigo-500/25 border border-sky-400/45 dark:border-sky-300/35 shadow-[0_6px_18px_-6px_rgba(14,165,233,0.25)] theme-text-primary font-rounded font-bold text-xs sm:text-sm active:scale-[0.97] transition-all cursor-pointer shrink-0"
           >
             <span>Question Bank</span>
-            <span aria-hidden="true">→</span>
+            <ArrowRight className="w-3.5 h-3.5 text-sky-600 dark:text-sky-300 shrink-0" />
           </button>
         )}
       </div>
