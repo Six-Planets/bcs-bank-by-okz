@@ -1,10 +1,10 @@
 {
-    "version":  "2.0.3",
-    "build":  4,
-    "builtAt":  "2026-11-29T18:09:39.6164649Z",
+    "version":  "2.0.4",
+    "build":  5,
+    "builtAt":  "2026-12-05T12:24:39.7041912Z",
     "native":  {
-                   "code":  4,
-                   "version":  "2.0.3",
-                   "apk":  "https://github.com/Six-Planets/bcs-bank-by-okz/releases/latest/download/BCS-Bank-by-OKZ.apk"
+                   "code":  5,
+                   "version":  "2.0.4",
+                   "apk":  "https://github.com/Six-Planets/bcs-bank-by-okz/releases/latest/download/BCS-Bank-OZ.apk"
                }
 }
