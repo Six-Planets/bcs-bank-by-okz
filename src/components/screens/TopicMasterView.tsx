@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { MathText } from '../common/MathText';
 import {
   ArrowLeft,
   ArrowRight,
@@ -1262,7 +1263,7 @@ export const TopicMasterView: React.FC = () => {
                     </div>
 
                     <h3 className="font-bangla font-bold text-base sm:text-lg theme-text-primary leading-relaxed">
-                      {q.question}
+                      <MathText text={q.question} />
                     </h3>
 
                     {q.image && (
@@ -1301,7 +1302,7 @@ export const TopicMasterView: React.FC = () => {
                                 {OPTION_LETTERS[idx] ?? idx + 1}
                               </span>
                               <span className="font-bangla font-semibold text-sm sm:text-base break-words">
-                                {opt}
+                                <MathText text={opt} />
                               </span>
                             </div>
                             {reveal && isCorrectOpt && (
@@ -1319,7 +1320,7 @@ export const TopicMasterView: React.FC = () => {
                       <div className="p-3.5 sm:p-4 rounded-2xl bg-indigo-500/10 border border-indigo-400/30 text-xs sm:text-sm theme-text-secondary leading-relaxed space-y-2">
                         {q.correctIndex === null && q.correctAnswerRaw && (
                           <div className="font-bangla font-bold text-emerald-700 dark:text-emerald-300">
-                            উত্তর: {q.correctAnswerRaw}
+                            উত্তর: <MathText text={q.correctAnswerRaw} />
                           </div>
                         )}
                         <div className="font-bangla text-xs">
@@ -1336,7 +1337,7 @@ export const TopicMasterView: React.FC = () => {
                         )}
                         {q.explanation && (
                           <div className="pt-2 border-t border-indigo-400/20 font-bangla theme-text-primary/90 whitespace-pre-line">
-                            {q.explanation}
+                            <MathText text={q.explanation} />
                           </div>
                         )}
                       </div>

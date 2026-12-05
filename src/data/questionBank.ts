@@ -74,7 +74,9 @@ function resolveAssetUrl(path: string): string {
 }
 
 // One cache per release, so a re-deployed question bank is never served stale.
-const DB_CACHE_NAME = `bbbokz-db-${APP_VERSION}`;
+// Bump DATA_REV whenever public/data/bcs_questions.json changes so browsers drop the old cached copy.
+const DATA_REV = '2026-12-05-mathfix';
+const DB_CACHE_NAME = `bbbokz-db-${APP_VERSION}-${DATA_REV}`;
 if (typeof caches !== 'undefined') {
   void caches
     .keys()
@@ -146,7 +148,7 @@ export function loadBCSQuestionBank(): Promise<BCSQuestionRecord[]> {
     return Promise.resolve(cachedData);
   }
   if (!cachedPromise) {
-    const url = resolveAssetUrl('data/bcs_questions.json');
+    const url = `${resolveAssetUrl('data/bcs_questions.json')}?rev=${DATA_REV}`;
     cachedPromise = (async () => {
       let response: Response | undefined;
       if (typeof caches !== 'undefined') {

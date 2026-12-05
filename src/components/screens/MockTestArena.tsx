@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { MathText } from '../common/MathText';
 import { recordAttempt } from '../../lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -827,7 +828,7 @@ export const MockTestArena: React.FC<MockTestArenaProps> = ({ onBackHome }) => {
                 <div className="pointer-events-none absolute -left-12 -bottom-12 w-36 h-36 rounded-full bg-gradient-to-tr from-pink-400/20 via-amber-300/15 to-transparent blur-xl" />
 
                 <h1 className="relative z-10 text-lg sm:text-2xl lg:text-[26px] font-bangla font-bold theme-text-primary leading-relaxed tracking-normal">
-                  {currentQuestion.question}
+                  <MathText text={currentQuestion.question} />
                 </h1>
                 {currentQuestion.image && (
                   <div className="relative z-10 mt-4 p-3 rounded-2xl bg-white/90 dark:bg-slate-950/75 border border-slate-300/60 dark:border-slate-700/70 inline-block max-w-full">
@@ -924,7 +925,7 @@ export const MockTestArena: React.FC<MockTestArenaProps> = ({ onBackHome }) => {
                       {/* Option Answer Text — Large, Crisp, Balanced */}
                       <div className="relative z-10 mt-2.5 sm:mt-3.5">
                         <span className="block font-bangla font-bold text-sm sm:text-lg lg:text-xl leading-snug break-words">
-                          {opt}
+                          <MathText text={opt} />
                         </span>
                       </div>
                     </motion.button>
@@ -954,7 +955,7 @@ export const MockTestArena: React.FC<MockTestArenaProps> = ({ onBackHome }) => {
                           : 'text-indigo-500'
                       }`}
                     />
-                    <div className="leading-relaxed">{currentQuestion.explanation}</div>
+                    <div className="leading-relaxed whitespace-pre-line"><MathText text={currentQuestion.explanation} /></div>
                   </motion.div>
                 )}
               </AnimatePresence>

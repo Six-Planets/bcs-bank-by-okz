@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { MathText } from '../common/MathText';
 import {
   Search,
   CheckCircle2,
@@ -510,7 +511,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({ onOpenTopicM
 
                 {/* Question Stem */}
                 <h2 className="font-bangla font-bold text-base sm:text-lg theme-text-primary leading-relaxed">
-                  {q.question}
+                  <MathText text={q.question} />
                 </h2>
 
                 {/* Diagram image */}
@@ -552,7 +553,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({ onOpenTopicM
                             {OPTION_LETTERS[idx] ?? idx + 1}
                           </span>
                           <span className="font-bangla font-semibold text-sm sm:text-base break-words">
-                            {opt}
+                            <MathText text={opt} />
                           </span>
                         </div>
                         {reveal && isCorrectOpt && (
@@ -571,10 +572,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({ onOpenTopicM
                   <div className="p-3.5 sm:p-4 rounded-2xl bg-sky-500/10 border border-sky-400/30 font-bangla text-xs sm:text-sm theme-text-secondary leading-relaxed space-y-1.5">
                     {q.correctIndex === null && q.correctAnswerRaw && (
                       <div className="font-bold text-emerald-700 dark:text-emerald-300">
-                        উত্তর: {q.correctAnswerRaw}
+                        উত্তর: <MathText text={q.correctAnswerRaw} />
                       </div>
                     )}
-                    {q.explanation && <div className="whitespace-pre-line">{q.explanation}</div>}
+                    {q.explanation && <div className="whitespace-pre-line"><MathText text={q.explanation} /></div>}
                   </div>
                 )}
               </article>

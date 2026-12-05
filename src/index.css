@@ -831,3 +831,49 @@ html[data-theme='dark'] .crystal-opt-rose[data-selected='true'] {
   border-color: #fecdd3;
   box-shadow: 0 2px 0 rgba(76, 5, 25, 0.95), 0 0 0 3px rgba(251, 113, 133, 0.55), 0 0 24px -2px rgba(244, 63, 94, 0.65), inset 0 2px 2px rgba(255, 255, 255, 0.45);
 }
+
+/* ---- MathText: lightweight math typesetting for question text ---- */
+.mx-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  vertical-align: middle;
+  text-align: center;
+  font-size: 0.86em;
+  line-height: 1.15;
+  margin: 0 0.18em;
+}
+.mx-frac > .mx-num {
+  border-bottom: 1.5px solid currentColor;
+  padding: 0 0.2em 0.06em;
+}
+.mx-frac > .mx-den {
+  padding: 0.06em 0.2em 0;
+}
+.mx-sqrt {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.mx-radical {
+  font-size: 1.05em;
+  margin-right: 0.04em;
+}
+.mx-radicand {
+  border-top: 1.5px solid currentColor;
+  padding: 0.04em 0.12em 0;
+  white-space: normal;
+}
+.mx-root-index {
+  font-size: 0.6em;
+  margin-right: -0.35em;
+  vertical-align: 0.9em;
+}
+.mx-sup,
+.mx-sub {
+  font-size: 0.72em;
+  line-height: 0;
+}
+.mx-overline {
+  text-decoration: overline;
+}
