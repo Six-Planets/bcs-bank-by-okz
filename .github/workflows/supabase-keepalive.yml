@@ -1,9 +1,12 @@
 name: Keep Supabase Free-Tier DB Awake
 
+# Supabase pauses Free projects with "low activity over 7 days". A couple of
+# reads a week was NOT enough (paused 2026-12-05), so this now runs twice a day
+# and does real database work: a write (keepalive_beat), a read and an RPC.
+# A second, independent pinger runs daily on Vercel (api/keepalive.js).
 on:
   schedule:
-    # Runs every 4 days so Supabase Free Tier never auto-pauses after 7 days of inactivity
-    - cron: '0 6 */4 * *'
+    - cron: '23 3,15 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -14,27 +17,35 @@ on:
 jobs:
   ping-supabase:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: public/auth-config.json
           sparse-checkout-cone-mode: false
 
-      - name: Ping Supabase REST Health Endpoint
+      - name: Keep Supabase awake (write + read + RPC)
         env:
-          # Secrets are optional overrides; by default the public, client-safe
-          # values from public/auth-config.json are used (anon key only).
           SECRET_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SECRET_ANON: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          SUPABASE_URL="${SECRET_URL:-$(jq -r '.supabaseUrl // empty' public/auth-config.json)}"
-          SUPABASE_ANON_KEY="${SECRET_ANON:-$(jq -r '.supabaseAnonKey // empty' public/auth-config.json)}"
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "Supabase not configured yet — skipping ping cleanly."
-            exit 0
-          fi
-          curl -fsS "${SUPABASE_URL%/}/rest/v1/health_ping?select=*" \
-            -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}"
+          URL="${SECRET_URL:-$(jq -r '.supabaseUrl // empty' public/auth-config.json)}"
+          KEY="${SECRET_ANON:-$(jq -r '.supabaseAnonKey // empty' public/auth-config.json)}"
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Supabase not configured - skipping."; exit 0; fi
+          URL="${URL%/}"
+          H=(-H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json")
+          ok=0
+          for attempt in 1 2 3; do
+            # Read: fails (non-2xx) if the project is paused -> job fails -> GitHub emails you.
+            if curl -fsS --max-time 30 "$URL/rest/v1/health_ping?select=*" "${H[@]}"; then ok=1; break; fi
+            echo "attempt $attempt failed, retrying in 20s"; sleep 20
+          done
+          [ "$ok" = 1 ] || { echo "::error::Supabase is not answering - it may be PAUSED. Resume it at https://supabase.com/dashboard/project/$(echo "$URL" | sed -E 's#https://([^.]+).*#\1#')"; exit 1; }
           echo
+          # Write: counts as real activity.
+          code=$(curl -sS -o /tmp/beat.json -w '%{http_code}' --max-time 30 -X POST "$URL/rest/v1/rpc/keepalive_beat" "${H[@]}" -d '{"src":"github-action"}')
+          if [ "$code" = 200 ]; then echo "heartbeat: $(cat /tmp/beat.json)"; else echo "::warning::keepalive_beat returned $code (run supabase/keepalive.sql once in the SQL editor)"; fi
+          # Extra read via RPC.
+          curl -sS --max-time 30 -o /dev/null -X POST "$URL/rest/v1/rpc/get_leaderboard" "${H[@]}" -d '{"lim":1}' || true
+          curl -sS --max-time 30 -o /dev/null "$URL/auth/v1/health" -H "apikey: $KEY" || true
           echo "Supabase Free Tier DB is awake!"
