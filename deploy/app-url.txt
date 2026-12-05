@@ -1,1 +1,1 @@
-https://bcs-bank-by-okz.vercel.app/
+https://bcsbank.vercel.app/
