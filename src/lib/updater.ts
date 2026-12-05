@@ -3,7 +3,7 @@
  * ------------------------------------------------------------------------
  * - Website & WebView layer: detects newer ./version.json -> prompts seamless in-app cache refresh.
  * - Android APK native shell: reads BBBOKZApp/<code > in User-Agent -> if version.json has a higher
- *   native.code, prompts & downloads the latest signed BCS-Bank-by-OKZ.apk directly in-app!
+ *   native.code, prompts & downloads the latest signed BCS-Bank-OZ.apk directly in-app!
  */
 import { useEffect, useState } from 'react';
 
@@ -21,7 +21,7 @@ export const APP_BUILD_NUMBER: number =
 export const APP_VERSION_LABEL = `v${APP_VERSION} (Build ${APP_BUILD_NUMBER})`;
 
 export const LATEST_APK_URL =
-  'https://github.com/Six-Planets/bcs-bank-by-okz/releases/latest/download/BCS-Bank-by-OKZ.apk';
+  'https://github.com/Six-Planets/bcs-bank-by-okz/releases/latest/download/BCS-Bank-OZ.apk';
 
 const UA_TAG = /BBBOKZApp\/(\d+)/;
 

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
-  Crown,
   Eye,
   EyeOff,
   KeyRound,
@@ -204,14 +203,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
               {mode === 'reset-request' || mode === 'reset-verify' ? (
                 <KeyRound className="w-8 h-8" />
               ) : (
-                <Crown className="w-8 h-8 drop-shadow-[0_0_10px_rgba(251,191,36,0.7)]" />
+                <img src="./icons/icon-192.png" alt="BCS Bank" width={64} height={64} className="w-full h-full rounded-[14px] object-cover" />
               )}
             </div>
           </div>
 
           <div>
             <h1 className="text-2xl sm:text-3xl font-royal font-extrabold bg-gradient-to-r from-amber-600 via-yellow-500 to-violet-700 dark:from-amber-200 dark:via-yellow-300 dark:to-amber-100 bg-clip-text text-transparent">
-              OZ&apos;s BCS Bank
+              BCS Bank
             </h1>
             <p className="text-[11px] font-rounded font-bold text-amber-700 dark:text-amber-300 tracking-wide">
               by Obide Zihad • Royal Topic Master
@@ -513,7 +512,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
 
         {/* Small-Font Version & Build Number on Login Page */}
         <p className="text-center text-[10px] font-rounded tracking-wide theme-text-muted/85 pt-0.5 select-none">
-          OZ&apos;s BCS Bank {APP_VERSION_LABEL} · Obide Zihad
+          BCS Bank {APP_VERSION_LABEL} · Obide Zihad
         </p>
       </div>
     </div>

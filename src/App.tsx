@@ -164,7 +164,7 @@ export function App() {
         <Suspense
           fallback={
             <div className="min-h-[60vh] flex items-center justify-center font-rounded font-bold text-sm theme-text-secondary">
-              Loading OZ&apos;s BCS Bank...
+              Loading BCS Bank...
             </div>
           }
         >
@@ -191,7 +191,7 @@ export function App() {
           isHome ? 'pb-24 sm:pb-28 -mt-20 sm:-mt-24 pointer-events-none' : 'pb-5 pt-1'
         }`}
       >
-        OZ&apos;s BCS Bank {APP_VERSION_LABEL} · Obide Zihad
+        BCS Bank {APP_VERSION_LABEL} · Obide Zihad
       </footer>
 
       {isHome && (
@@ -220,7 +220,7 @@ export function App() {
                 Do you want to quit?
               </h2>
               <p className="font-bangla text-xs sm:text-sm theme-text-secondary">
-                আপনি কি OZ&apos;s BCS Bank অ্যাপ থেকে বের হতে চান?
+                আপনি কি BCS Bank অ্যাপ থেকে বের হতে চান?
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3 pt-1">

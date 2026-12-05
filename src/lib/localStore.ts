@@ -44,7 +44,7 @@ const DEFAULT_CANDIDATE: LocalCandidate = {
   id: 'oz-local-candidate',
   displayName: 'Obide Zihad',
   targetBcs: '51st BCS Cadre',
-  bio: "Data-driven BCS Preliminary Scholar • OZ's BCS Bank",
+  bio: "Data-driven BCS Preliminary Scholar • BCS Bank",
   joinedAt: '2026-11-27'
 };
 

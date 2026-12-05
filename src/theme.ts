@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -20,16 +21,37 @@ function writeDom(next: ThemeMode) {
   root.style.colorScheme = next;
 }
 
+type ViewTransitionDoc = Document & {
+  startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+};
+
+/**
+ * Smooth theme switch:
+ *  - Where supported (Chrome/Edge/Android WebView 111+, Safari 18+), the browser takes one
+ *    snapshot and cross-fades old → new on the GPU, while the toggle knob slides via its own
+ *    view-transition-name. No per-element transitions, so no full-page repaint storm.
+ *  - Elsewhere the switch is instant (transitions are suppressed for one frame).
+ */
+function commit(next: ThemeMode) {
+  writeDom(next);
+  listeners.forEach((l) => l());
+}
+
 function applyTheme(next: ThemeMode) {
   const root = document.documentElement;
+  const doc = document as ViewTransitionDoc;
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  if (reduce) {
-    writeDom(next);
+  if (!reduce && typeof doc.startViewTransition === 'function') {
+    doc.startViewTransition(() => {
+      flushSync(() => commit(next));
+    });
   } else {
     root.classList.add('theme-switching');
-    writeDom(next);
-    window.setTimeout(() => root.classList.remove('theme-switching'), 420);
+    commit(next);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => root.classList.remove('theme-switching'))
+    );
   }
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, next);
@@ -42,7 +64,6 @@ export function setTheme(next: ThemeMode) {
   if (next === current) return;
   current = next;
   applyTheme(next);
-  listeners.forEach((l) => l());
 }
 
 export function toggleTheme() {

@@ -3,7 +3,7 @@
   ------------------------------------------------------------------
   Usage (or just double-click "BCS Bank by OKZ - Deploy.bat"):
     .\deploy\release.ps1          -> Auto-bump version & build, build web, update version.json, push to GitHub (auto-deploys Vercel + GitHub Pages).
-    .\deploy\release.ps1 -Apk     -> Same + builds a signed BCS-Bank-by-OKZ.apk and uploads it to GitHub Releases so old APKs self-update in-app!
+    .\deploy\release.ps1 -Apk     -> Same + builds a signed BCS-Bank-OZ.apk and uploads it to GitHub Releases so old APKs self-update in-app!
     .\deploy\release.ps1 -NoBump  -> Redeploy current version without incrementing version number.
 #>
 param(
@@ -14,7 +14,7 @@ param(
 
 $ErrorActionPreference = 'Continue'
 $AppName = "OZ's BCS Bank"
-$ApkName = 'BCS-Bank-by-OKZ.apk'
+$ApkName = 'BCS-Bank-OZ.apk'
 $Repo    = 'Six-Planets/bcs-bank-by-okz'
 $Root    = Split-Path $PSScriptRoot -Parent
 Set-Location $Root

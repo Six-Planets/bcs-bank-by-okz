@@ -730,7 +730,7 @@ export const SettingsView: React.FC<{ currentUser?: AuthUser | null }> = ({ curr
                 App Version &amp; Build
               </p>
               <p className="font-rounded text-xs theme-text-muted">
-                OZ&apos;s BCS Bank {APP_VERSION_LABEL}
+                BCS Bank {APP_VERSION_LABEL}
                 {apkBuild !== null ? ` · Android APK Shell #${apkBuild}` : ' · Web App'}
               </p>
             </div>

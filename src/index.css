@@ -534,37 +534,21 @@ html[data-tab='hidden'] *::after {
   animation: screen-enter 0.2s ease-out both;
 }
 
-html.theme-switching,
-html.theme-switching body,
-html.theme-switching main,
-html.theme-switching section,
-html.theme-switching nav,
-html.theme-switching header,
-html.theme-switching .section-card-countdown,
-html.theme-switching .section-card-branding,
-html.theme-switching .section-card-royal-hero,
-html.theme-switching .section-card-mock,
-html.theme-switching .section-card-qb,
-html.theme-switching .section-card-tm,
-html.theme-switching .section-card-sm,
-html.theme-switching .section-card-up,
-html.theme-switching .theme-subcard {
-  transition-property: background-color, border-color, box-shadow !important;
-  transition-duration: 0.3s !important;
-  transition-timing-function: ease !important;
+/* Theme switch: no per-element transitions (they caused full-page repaint lag).
+   Browsers with View Transitions get one GPU cross-fade; others switch instantly. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }
-
-html.theme-switching p,
-html.theme-switching span,
-html.theme-switching h1,
-html.theme-switching h2,
-html.theme-switching h3,
-html.theme-switching h4,
-html.theme-switching a,
-html.theme-switching label,
-html.theme-switching [class*="bg-clip-text"],
-html.theme-switching [class*="text-transparent"] {
-  transition-property: none !important;
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+::view-transition-group(theme-toggle-thumb) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 html[data-perf='lite'] .section-card-countdown,
@@ -876,4 +860,15 @@ html[data-theme='dark'] .crystal-opt-rose[data-selected='true'] {
 }
 .mx-overline {
   text-decoration: overline;
+}
+
+/* Light/Dark knob: slides as its own layer during the theme view transition */
+.theme-toggle-thumb {
+  view-transition-name: theme-toggle-thumb;
+}
+@supports (view-transition-name: none) {
+  /* the view transition moves the knob; a CSS transition on top would double-animate it */
+  .theme-toggle-thumb {
+    transition: none !important;
+  }
 }

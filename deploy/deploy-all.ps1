@@ -15,7 +15,7 @@ param([string]$Message = "", [switch]$WebOnly)
 $ErrorActionPreference = 'Continue'
 $Repo    = 'Six-Planets/bcs-bank-by-okz'
 $LiveUrl = 'https://bcsbank.vercel.app'
-$ApkName = 'BCS-Bank-by-OKZ.apk'
+$ApkName = 'BCS-Bank-OZ.apk'
 $Root    = Split-Path $PSScriptRoot -Parent
 Set-Location $Root
 

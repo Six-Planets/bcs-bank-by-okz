@@ -33,6 +33,10 @@ export const MotionBackdrop: React.FC = React.memo(() => {
   const theme = useTheme();
   const backdrop = useBackdrop();
   const isDark = theme === 'dark';
+  // Read inside the canvas loop so a theme switch recolours the next frame
+  // instead of tearing down and rebuilding the whole particle scene.
+  const isDarkRef = useRef(isDark);
+  isDarkRef.current = isDark;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const worldPlaneRef = useRef<HTMLDivElement | null>(null);
   const [imgFailed, setImgFailed] = useState<Record<string, boolean>>({});
@@ -185,7 +189,7 @@ export const MotionBackdrop: React.FC = React.memo(() => {
         const radius = Math.min(width, height) * 0.46;
         ctx.translate(cx, cy);
         ctx.rotate(t * 0.018);
-        ctx.strokeStyle = isDark
+        ctx.strokeStyle = isDarkRef.current
           ? 'rgba(251, 191, 36, 0.09)'
           : 'rgba(180, 83, 9, 0.08)';
         ctx.lineWidth = 1;
@@ -202,7 +206,7 @@ export const MotionBackdrop: React.FC = React.memo(() => {
       // 2. Flowing silk aurora ribbon (gentle harmonic loop along upper & lower perimeter)
       if (isAurora || isObservatory) {
         const grad = ctx.createLinearGradient(0, 0, width, 0);
-        if (isDark) {
+        if (isDarkRef.current) {
           grad.addColorStop(0, 'rgba(251, 191, 36, 0)');
           grad.addColorStop(0.25, 'rgba(251, 191, 36, 0.18)');
           grad.addColorStop(0.5, 'rgba(167, 139, 250, 0.14)');
@@ -239,13 +243,13 @@ export const MotionBackdrop: React.FC = React.memo(() => {
           const w = r.widthRatio * width * (0.85 + 0.15 * Math.sin(t * 0.9 + r.phase));
           const alpha =
             (0.10 + 0.16 * (0.5 + 0.5 * Math.sin(t * 1.2 + r.phase))) *
-            (isDark ? 1 : 0.78);
+            (isDarkRef.current ? 1 : 0.78);
           const rg = ctx.createLinearGradient(x - w / 2, y, x + w / 2, y);
           const col = isSanctuary
-            ? isDark
+            ? isDarkRef.current
               ? `rgba(253, 224, 71, ${alpha})`
               : `rgba(255, 251, 235, ${alpha * 1.25})`
-            : isDark
+            : isDarkRef.current
             ? `rgba(251, 191, 36, ${alpha})`
             : `rgba(196, 181, 253, ${alpha})`;
           rg.addColorStop(0, 'rgba(255,255,255,0)');
@@ -300,7 +304,7 @@ export const MotionBackdrop: React.FC = React.memo(() => {
           ctx.arc(m.x, m.y, m.r * 3.4, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          ctx.fillStyle = isDark
+          ctx.fillStyle = isDarkRef.current
             ? `rgba(226, 232, 240, ${0.52 * glow})`
             : `rgba(217, 119, 6, ${0.32 * glow})`;
           ctx.beginPath();
@@ -329,7 +333,7 @@ export const MotionBackdrop: React.FC = React.memo(() => {
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVis);
     };
-  }, [backdrop.scene, backdrop.motionEnabled, isDark]);
+  }, [backdrop.scene, backdrop.motionEnabled]);
 
   // Resolve active 3D World panorama image
   const worldImgSrc =

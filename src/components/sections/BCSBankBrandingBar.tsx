@@ -1,27 +1,18 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Crown, Globe2, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { useTheme, toggleTheme } from '../../theme';
-import { useBackdrop, cycleWorldScene } from '../../backdrop';
+import { ThemePicker } from './ThemePicker';
 
 export type { ThemeMode } from '../../theme';
 
-const SCENE_LABELS: Record<string, string> = {
-  'emerald-sanctuary': 'Pond Sanctuary',
-  'royal-observatory': 'Observatory',
-  'royal-aurora': 'Silk Aurora',
-  'custom-video': 'Custom 4K',
-  'calm-minimal': 'Minimal'
-};
-
 const BrandingBarBase: React.FC = () => {
   const theme = useTheme();
-  const backdrop = useBackdrop();
   const isDark = theme === 'dark';
 
   return (
     <section
-      aria-label="OZ's BCS Bank Command Bridge and Theme Switch"
+      aria-label="BCS Bank header with theme and light/dark controls"
       className="relative rounded-[1.5rem] sm:rounded-[1.9rem] section-card-branding px-3.5 py-2.5 sm:px-6 sm:py-3 overflow-hidden select-none"
     >
       {/* Subtle Royal Gold & Emerald Horizon Glows */}
@@ -33,13 +24,13 @@ const BrandingBarBase: React.FC = () => {
         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
           <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-violet-700 p-[1.5px] shadow-[0_8px_20px_-4px_rgba(245,158,11,0.55)] shrink-0">
             <div className="w-full h-full rounded-[10px] sm:rounded-[14px] bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center">
-              <Crown className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 drop-shadow-[0_0_8px_rgba(251,191,36,0.75)]" />
+              <img src="./icons/icon-192.png" alt="" width={44} height={44} className="w-full h-full rounded-[10px] sm:rounded-[14px] object-cover" />
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 min-w-0">
             <span className="font-royal font-extrabold text-sm sm:text-xl lg:text-2xl tracking-[0.06em] bg-gradient-to-r from-amber-600 via-amber-500 to-indigo-700 dark:from-amber-200 dark:via-yellow-300 dark:to-amber-100 bg-clip-text text-transparent drop-shadow-sm whitespace-nowrap">
-              OZ&apos;s BCS BANK
+              BCS BANK
             </span>
 
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-gradient-to-r from-amber-500/15 via-violet-500/12 to-emerald-500/15 border border-amber-400/45 dark:border-amber-300/35 shrink-0">
@@ -54,17 +45,7 @@ const BrandingBarBase: React.FC = () => {
 
         {/* RIGHT: 1-Click 3D World Switcher + Glossy 3D Light/Dark Toggle */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={cycleWorldScene}
-            title="Switch live 3D sanctuary world"
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full theme-subcard border border-amber-400/35 text-[10px] sm:text-xs font-rounded font-bold text-amber-800 dark:text-amber-200 hover:scale-[1.03] active:scale-95 transition-transform cursor-pointer"
-          >
-            <Globe2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span className="hidden xs:inline sm:inline">
-              {SCENE_LABELS[backdrop.scene] || '3D World'}
-            </span>
-          </button>
+          <ThemePicker />
 
           <motion.button
             type="button"
