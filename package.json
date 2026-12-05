@@ -1,7 +1,7 @@
 {
   "name": "oz-bcs-bank",
   "private": true,
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "OZ's BCS Bank — Royal Topic Master Intelligence & 10th–50th BCS Preliminary Archive by Obide Zihad",
   "type": "module",
   "scripts": {

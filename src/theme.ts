@@ -43,9 +43,18 @@ function applyTheme(next: ThemeMode) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   if (!reduce && typeof doc.startViewTransition === 'function') {
-    doc.startViewTransition(() => {
-      flushSync(() => commit(next));
-    });
+    // Freeze CSS transitions so the "new" snapshot is the final state (otherwise colours
+    // captured mid-transition snap at the end of the cross-fade → visible flicker).
+    root.classList.add('theme-switching');
+    try {
+      const vt = doc.startViewTransition(() => {
+        flushSync(() => commit(next));
+      });
+      vt.finished.finally(() => root.classList.remove('theme-switching'));
+    } catch {
+      commit(next);
+      root.classList.remove('theme-switching');
+    }
   } else {
     root.classList.add('theme-switching');
     commit(next);

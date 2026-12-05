@@ -1,114 +1,93 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
 import { useTheme, toggleTheme } from '../../theme';
 import { ThemePicker } from './ThemePicker';
 
 export type { ThemeMode } from '../../theme';
 
+/**
+ * Compact brand header: logo + "BCS Bank / by Obide Zihad" on the left,
+ * Theme picker + Light/Dark switch on the right. Built to never overlap on
+ * narrow phones (brand text truncates; controls keep a fixed size).
+ */
 const BrandingBarBase: React.FC = () => {
   const theme = useTheme();
   const isDark = theme === 'dark';
 
   return (
     <section
-      aria-label="BCS Bank header with theme and light/dark controls"
-      className="relative rounded-[1.5rem] sm:rounded-[1.9rem] section-card-branding px-3.5 py-2.5 sm:px-6 sm:py-3 overflow-hidden select-none"
+      aria-label="BCS Bank header"
+      className="relative rounded-[1.5rem] sm:rounded-[1.9rem] section-card-branding px-3 py-2.5 sm:px-5 sm:py-3 overflow-hidden select-none"
     >
-      {/* Subtle Royal Gold & Emerald Horizon Glows */}
-      <div className="pointer-events-none absolute -left-10 -top-10 w-44 h-44 rounded-full bg-gradient-to-br from-amber-400/26 via-emerald-400/18 to-transparent glow-orb" />
-      <div className="pointer-events-none absolute right-14 -bottom-10 w-44 h-44 rounded-full bg-gradient-to-tl from-indigo-400/24 via-amber-300/22 to-transparent glow-orb" />
+      <div className="pointer-events-none absolute -left-12 -top-12 w-40 h-40 rounded-full bg-gradient-to-br from-amber-400/20 via-emerald-400/10 to-transparent glow-orb" />
 
-      <div className="relative z-10 flex items-center justify-between gap-2 sm:gap-4">
-        {/* LEFT: Bespoke OKZ Royal Seal + Brand */}
-        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-violet-700 p-[1.5px] shadow-[0_8px_20px_-4px_rgba(245,158,11,0.55)] shrink-0">
-            <div className="w-full h-full rounded-[10px] sm:rounded-[14px] bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center">
-              <img src="./icons/icon-192.png" alt="" width={44} height={44} className="w-full h-full rounded-[10px] sm:rounded-[14px] object-cover" />
-            </div>
+      <div className="relative z-10 flex items-center gap-3">
+        {/* Brand */}
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.85rem] bg-gradient-to-br from-amber-300 via-amber-500 to-violet-700 p-[1.5px] shadow-[0_6px_16px_-6px_rgba(245,158,11,0.6)] shrink-0">
+            <img
+              src="./icons/icon-192.png"
+              alt=""
+              width={44}
+              height={44}
+              className="w-full h-full rounded-[0.75rem] object-cover bg-slate-950"
+            />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 min-w-0">
-            <span className="font-royal font-extrabold text-sm sm:text-xl lg:text-2xl tracking-[0.06em] bg-gradient-to-r from-amber-600 via-amber-500 to-indigo-700 dark:from-amber-200 dark:via-yellow-300 dark:to-amber-100 bg-clip-text text-transparent drop-shadow-sm whitespace-nowrap">
+          <div className="min-w-0 leading-none">
+            <div className="font-royal font-extrabold text-[15px] sm:text-xl tracking-[0.06em] truncate bg-gradient-to-r from-amber-700 via-amber-600 to-indigo-700 dark:from-amber-200 dark:via-yellow-300 dark:to-amber-100 bg-clip-text text-transparent">
               BCS BANK
-            </span>
-
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-gradient-to-r from-amber-500/15 via-violet-500/12 to-emerald-500/15 border border-amber-400/45 dark:border-amber-300/35 shrink-0">
-              <span className="text-[10px] font-rounded font-semibold theme-text-muted">by</span>
-              <span className="font-royal font-extrabold text-[11px] sm:text-xs bg-gradient-to-r from-amber-600 to-violet-700 dark:from-amber-300 dark:to-yellow-200 bg-clip-text text-transparent tracking-wider">
-                Obide Zihad
-              </span>
-              <Sparkles className="hidden sm:inline w-2.5 h-2.5 text-amber-500" />
+            </div>
+            <div className="mt-1 text-[11px] sm:text-xs font-rounded font-semibold theme-text-muted truncate">
+              by{' '}
+              <span className="font-bold text-amber-700 dark:text-amber-300">Obide Zihad</span>
             </div>
           </div>
         </div>
 
-        {/* RIGHT: 1-Click 3D World Switcher + Glossy 3D Light/Dark Toggle */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        {/* Controls */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <ThemePicker />
 
-          <motion.button
+          <button
             type="button"
             role="switch"
             aria-checked={isDark}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
             onClick={toggleTheme}
-            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="theme-toggle-btn relative inline-flex items-center gap-2 p-1 pr-2.5 sm:p-1.5 sm:pr-3 rounded-full theme-subcard shadow-[0_4px_16px_-4px_rgba(99,102,241,0.22)] cursor-pointer select-none shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            aria-label={isDark ? 'Dark mode on. Switch to light mode' : 'Light mode on. Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className={`theme-switch relative shrink-0 w-[52px] h-[30px] rounded-full border cursor-pointer select-none transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent after:absolute after:-inset-2 after:content-[''] ${
+              isDark
+                ? 'bg-indigo-950/90 border-indigo-400/40 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]'
+                : 'bg-amber-100 border-amber-400/50 shadow-[inset_0_1px_3px_rgba(0,0,0,0.12)]'
+            }`}
           >
-            <div
-              className={`relative w-[48px] sm:w-[56px] h-[25px] sm:h-[29px] p-[2px] sm:p-[2.5px] rounded-full transition-colors duration-300 flex items-center ${
+            <span
+              aria-hidden="true"
+              className={`theme-toggle-thumb absolute top-[2px] left-[2px] w-6 h-6 rounded-full flex items-center justify-center ${
                 isDark
-                  ? 'bg-slate-900/85 border border-amber-400/25 shadow-[inset_0_1.5px_4px_rgba(0,0,0,0.6)]'
-                  : 'bg-slate-200/85 border border-black/5 shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.12)]'
+                  ? 'translate-x-[22px] bg-gradient-to-br from-indigo-400 via-violet-500 to-purple-600 shadow-[0_2px_8px_rgba(99,102,241,0.6)]'
+                  : 'translate-x-0 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 shadow-[0_2px_6px_rgba(245,158,11,0.55)]'
               }`}
             >
-              <div
-                className={`theme-toggle-thumb relative z-10 w-[21px] h-[21px] sm:w-[24px] sm:h-[24px] rounded-full flex items-center justify-center will-change-transform [--toggle-travel:23px] sm:[--toggle-travel:27px] ${
-                  isDark
-                    ? 'bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700 text-amber-200 shadow-[0_2px_10px_rgba(99,102,241,0.55)]'
-                    : 'bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 text-white shadow-[0_2px_8px_rgba(245,158,11,0.5)]'
-                }`}
-                style={{
-                  transform: isDark
-                    ? 'translate3d(var(--toggle-travel, 23px), 0, 0)'
-                    : 'translate3d(0, 0, 0)',
-                  transition:
-                    'transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, background 0.3s ease'
-                }}
-              >
+              {isDark ? (
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-amber-100" fill="currentColor">
+                  <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" />
+                </svg>
+              ) : (
                 <svg
                   viewBox="0 0 24 24"
-                  className={`w-3.5 h-3.5 text-white absolute inset-0 m-auto transform transition-all duration-300 ease-out ${
-                    isDark ? 'scale-0 rotate-90 opacity-0 pointer-events-none' : 'scale-100 rotate-0 opacity-100'
-                  }`}
+                  className="w-3.5 h-3.5 text-white"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.2"
+                  strokeWidth="2.4"
                   strokeLinecap="round"
                 >
                   <circle cx="12" cy="12" r="4" fill="currentColor" />
                   <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
                 </svg>
-
-                <svg
-                  viewBox="0 0 24 24"
-                  className={`w-3.5 h-3.5 text-amber-200 absolute inset-0 m-auto transform transition-all duration-300 ease-out ${
-                    isDark ? 'scale-100 rotate-0 opacity-100' : 'scale-0 -rotate-90 opacity-0 pointer-events-none'
-                  }`}
-                  fill="currentColor"
-                >
-                  <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" />
-                </svg>
-              </div>
-            </div>
-
-            <span className="hidden sm:block text-xs font-rounded font-bold theme-text-primary leading-none">
-              {isDark ? 'Dark' : 'Light'}
+              )}
             </span>
-          </motion.button>
+          </button>
         </div>
       </div>
     </section>

@@ -238,7 +238,7 @@ const BottomFloatingNavBase: React.FC<BottomFloatingNavProps> = ({
   ];
 
   return (
-    <div className="fixed bottom-3.5 sm:bottom-5 inset-x-0 z-50 flex flex-col items-center px-3 sm:px-4 pointer-events-none">
+    <div className="fixed dock-safe-bottom inset-x-0 z-50 flex flex-col items-center px-3 sm:px-4 pointer-events-none">
       <nav
         aria-label="Primary Bottom Navigation"
         className="pointer-events-auto relative w-full max-w-[460px] sm:max-w-[590px] glass-bottom-dock rounded-[2.2rem] p-1.5 sm:p-2 flex items-center justify-between gap-1 sm:gap-2"
@@ -276,7 +276,7 @@ const BottomFloatingNavBase: React.FC<BottomFloatingNavProps> = ({
                 <motion.span
                   layoutId="bottom-nav-top-dot"
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  className="absolute -top-0.5 w-6 h-1 rounded-full"
+                  className="absolute top-[3px] w-5 h-[3px] rounded-full"
                   style={{
                     backgroundColor: item.topGlowColor,
                     boxShadow: `0 0 10px ${item.topGlowColor}`

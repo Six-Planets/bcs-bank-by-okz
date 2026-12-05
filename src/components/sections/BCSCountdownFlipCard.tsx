@@ -306,7 +306,7 @@ const CountdownFrontContent: React.FC = React.memo(() => {
           <div className="pt-0.5 flex items-center">
             <span className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full theme-subcard text-[11px] sm:text-xs font-rounded font-bold text-indigo-700 dark:text-indigo-200 group-hover:scale-[1.03] transition-transform shadow-sm">
               <RotateCw className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-fuchsia-500 group-hover:rotate-180 transition-transform duration-500" />
-              <span>Tap to flip for live exam countdowns</span>
+              <span className="whitespace-nowrap"><span className="sm:hidden">Tap for live countdowns</span><span className="hidden sm:inline">Tap to flip for live exam countdowns</span></span>
             </span>
           </div>
         </div>

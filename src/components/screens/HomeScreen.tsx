@@ -126,7 +126,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({ onOpen }) => 
   };
 
   return (
-    <div className="w-full max-w-[1160px] mx-auto px-3.5 sm:px-6 lg:px-10 pt-3.5 sm:pt-5 pb-32 sm:pb-36 space-y-4 sm:space-y-5">
+    <div
+      className="w-full max-w-[1160px] mx-auto px-3.5 sm:px-6 lg:px-10 safe-top-home space-y-4 sm:space-y-5"
+      style={{ paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 7.5rem)' }}
+    >
       {/* ====================================================================
           UPPER SKY SANCTUARY: SECTION 1 (FLIP CARD) + SECTION 2 (BRAND & THEME)
          ==================================================================== */}
@@ -242,7 +245,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = React.memo(({ onOpen }) => 
                 variant="gentle"
                 className="relative group-hover:scale-[1.04] transition-transform duration-500"
               >
-                <AstrolabeArt className="w-48 h-48 sm:w-60 sm:h-60 lg:w-64 lg:h-64 drop-shadow-[0_22px_36px_rgba(245,158,11,0.32)]" />
+                <AstrolabeArt className="w-40 h-40 sm:w-60 sm:h-60 lg:w-64 lg:h-64 drop-shadow-[0_22px_36px_rgba(245,158,11,0.32)]" />
               </FloatingArt>
             </div>
 
